@@ -1,0 +1,26 @@
+{
+  "name": "tienda-pyme",
+  "version": "1.1.0",
+  "description": "Sistema web de gestión para pymes con inventario, ventas, clientes y pedidos.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/unit/*.test.js tests/integration/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:integracion": "node --test tests/integration/*.test.js",
+    "test:aceptacion": "node --test tests/acceptance/*.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "bcryptjs": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

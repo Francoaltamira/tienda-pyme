@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Productos</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--brand:#2563eb;--danger:#dc2626;--ok:#16a34a;--line:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0 16px 0 0}
+  nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px;font-size:14px}
+  nav a.activo,nav a:hover{background:#eef2ff;color:var(--brand)}
+  main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+  .card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  h2{font-size:16px;margin:0 0 14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th.num,td.num{text-align:right}
+  tr.bajo td{background:#fef2f2}
+  tr.bajo td:first-child{box-shadow:inset 4px 0 0 var(--danger)}
+  tr.fila-sel td{outline:0;background:#eef2ff}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .badge.ok{background:#dcfce7;color:#166534}
+  .badge.bajo{background:#fee2e2;color:#991b1b}
+  .banner{display:none;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:10px 12px;border-radius:8px;font-size:14px;margin-bottom:12px}
+  .banner.show{display:block}
+  .alerta{display:none;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;padding:10px 12px;border-radius:8px;font-size:14px;margin-top:12px}
+  .alerta.show{display:block}
+  .alerta.ok{background:#f0fdf4;color:#166534;border-color:#86efac}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;font-family:inherit;background:#fff}
+  input.stock-bajo{border-color:var(--danger);background:#fef2f2}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+  .check input{width:auto}
+  .acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  button{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer}
+  button.sec{background:#e5e7eb;color:var(--ink)}
+  button.link{background:none;color:var(--brand);padding:4px 8px}
+  .msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:14px;display:none}
+  .msg.ok{display:block;background:#dcfce7;color:#166534}
+  .msg.err{display:block;background:#fee2e2;color:#991b1b}
+  .vacio{color:var(--muted);text-align:center;padding:24px 0}
+  .role-vendedor main{grid-template-columns:1fr}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tienda</h1>
+  <nav>
+    <a href="ventas.html">Ventas</a>
+    <a href="productos.html" class="activo">Productos</a>
+    <a href="clientes.html">Clientes</a>
+    <a href="pedidos.html">Pedidos</a>
+    <a href="usuarios.html" data-admin>Usuarios</a>
+    <a href="reportes.html" data-admin>Reportes</a>
+  </nav>
+  <span style="margin-left:auto;color:#6b7280;font-size:13px"><b data-user-name></b> · <span data-user-role></span></span>
+  <button type="button" class="sec" data-logout>Cerrar sesión</button>
+</header>
+<main>
+  <section class="card">
+    <h2>Inventario</h2>
+    <div class="banner" id="banner"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th><th>Producto</th><th>Categoría</th>
+          <th class="num">Precio</th><th class="num">Stock</th><th class="num">Mín.</th>
+          <th>Estado</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="tabla"></tbody>
+    </table>
+    <div class="vacio" id="vacio" style="display:none">No hay productos registrados.</div>
+  </section>
+  <section class="card" data-admin>
+    <h2 id="titulo">Nuevo producto</h2>
+    <form id="form" autocomplete="off">
+      <input type="hidden" id="id">
+      <label for="sku">SKU</label>
+      <input id="sku" required maxlength="30">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" required maxlength="120">
+      <label for="categoria">Categoría</label>
+      <select id="categoria" required></select>
+      <div class="dos">
+        <div>
+          <label for="precio">Precio unitario</label>
+          <input id="precio" type="number" step="0.01" min="0" required>
+        </div>
+        <div>
+          <label for="stock">Stock actual</label>
+          <input id="stock" type="number" step="1" min="0" required>
+        </div>
+      </div>
+      <label for="stockMin">Stock mínimo</label>
+      <input id="stockMin" type="number" step="1" min="0" value="0" required>
+      <div class="alerta" id="alerta" role="alert"></div>
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" rows="3"></textarea>
+      <label class="check"><input type="checkbox" id="activo" checked> Producto activo</label>
+      <div class="acciones">
+        <button type="button" class="sec" id="nuevo">Limpiar</button>
+        <button type="submit" id="guardar">Guardar</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </form>
+  </section>
+</main>
+<script src="app.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let productos = [];
+  let categorias = [];
+  let editandoId = null;
+  function mostrar(texto, tipo) {
+    const el = $('msg');
+    el.textContent = texto;
+    el.className = 'msg ' + tipo;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => (el.className = 'msg'), 4000);
+  }
+  // ---- Alerta de stock bajo en el formulario (en vivo) ----
+  function evaluarAlertaFormulario() {
+    const stock = parseInt($('stock').value, 10);
+    const min = parseInt($('stockMin').value, 10);
+    const box = $('alerta');
+    const inp = $('stock');
+    if (Number.isNaN(stock) || Number.isNaN(min)) {
+      box.className = 'alerta';
+      inp.classList.remove('stock-bajo');
+      return;
+    }
+    if (stock <= min) {
+      box.className = 'alerta show';
+      box.textContent = `⚠ Stock bajo: hay ${stock} unidades y el mínimo es ${min}. Se requiere reabastecer.`;
+      inp.classList.add('stock-bajo');
+    } else {
+      box.className = 'alerta ok show';
+      box.textContent = `✓ Stock suficiente (${stock} > mínimo ${min}).`;
+      inp.classList.remove('stock-bajo');
+    }
+  }
+  // ---- Tabla ----
+  function renderTabla() {
+    const tbody = $('tabla');
+    tbody.innerHTML = '';
+    $('vacio').style.display = productos.length ? 'none' : 'block';
+    const bajos = productos.filter((p) => p.bajo_minimo);
+    const banner = $('banner');
+    if (bajos.length) {
+      banner.textContent = `⚠ ${bajos.length} producto(s) con stock menor o igual al mínimo: ${bajos.map((p) => p.nombre).join(', ')}`;
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+    productos.forEach((p) => {
+      const tr = document.createElement('tr');
+      if (p.bajo_minimo) tr.classList.add('bajo');
+      if (p.id === editandoId) tr.classList.add('fila-sel');
+      const add = (texto, clase) => {
+        const td = document.createElement('td');
+        td.textContent = texto;
+        if (clase) td.className = clase;
+        tr.appendChild(td);
+      };
+      add(p.sku);
+      add(p.nombre);
+      add(p.categoria);
+      add(window.formatMoney(p.precio_unitario), 'num');
+      add(p.stock, 'num');
+      add(p.stock_minimo, 'num');
+      const tdEstado = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (p.bajo_minimo ? 'bajo' : 'ok');
+      badge.textContent = !p.activo ? 'Eliminado' : (p.bajo_minimo ? '⚠ Stock bajo' : 'OK');
+      if (!p.activo) badge.className = 'badge bajo';
+      tdEstado.appendChild(badge);
+      tr.appendChild(tdEstado);
+      const tdAcc = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.className = 'link';
+      btn.textContent = 'Editar';
+      btn.onclick = () => editar(p.id);
+      if (window.currentUser()?.rol === 'admin') tdAcc.appendChild(btn);
+      if (window.currentUser()?.rol === 'admin' && p.activo) {
+        const del = document.createElement('button'); del.className = 'link'; del.style.color = '#dc2626'; del.textContent = 'Eliminar';
+        del.onclick = () => eliminar(p.id); tdAcc.appendChild(del);
+      }
+      tr.appendChild(tdAcc);
+      tbody.appendChild(tr);
+    });
+  }
+  function llenarCategorias() {
+    const sel = $('categoria');
+    sel.innerHTML = '';
+    categorias.forEach((c) => sel.add(new Option(c.nombre, c.id)));
+  }
+  function limpiarFormulario() {
+    editandoId = null;
+    $('form').reset();
+    $('id').value = '';
+    $('stockMin').value = 0;
+    $('activo').checked = true;
+    $('titulo').textContent = 'Nuevo producto';
+    evaluarAlertaFormulario();
+    renderTabla();
+  }
+  function editar(id) {
+    const p = productos.find((x) => x.id === id);
+    if (!p) return;
+    editandoId = id;
+    $('id').value = p.id;
+    $('sku').value = p.sku;
+    $('nombre').value = p.nombre;
+    $('categoria').value = p.categoria_id;
+    $('precio').value = p.precio_unitario;
+    $('stock').value = p.stock;
+    $('stockMin').value = p.stock_minimo;
+    $('descripcion').value = p.descripcion || '';
+    $('activo').checked = !!p.activo;
+    $('titulo').textContent = 'Editar producto';
+    evaluarAlertaFormulario();
+    renderTabla();
+    $('sku').focus();
+  }
+  async function guardar(e) {
+    e.preventDefault();
+    const body = {
+      sku: $('sku').value,
+      nombre: $('nombre').value,
+      categoria_id: Number($('categoria').value),
+      precio_unitario: Number($('precio').value),
+      stock: parseInt($('stock').value, 10),
+      stock_minimo: parseInt($('stockMin').value, 10),
+      descripcion: $('descripcion').value,
+      activo: $('activo').checked,
+    };
+    $('guardar').disabled = true;
+    try {
+      if (editandoId) {
+        await api(`/api/productos/${editandoId}`, { method: 'PUT', body });
+        mostrar('Producto actualizado.', 'ok');
+      } else {
+        await api('/api/productos', { method: 'POST', body });
+        mostrar('Producto creado.', 'ok');
+      }
+      await cargar();
+      limpiarFormulario();
+    } catch (err) {
+      mostrar(err.message, 'err');
+    } finally {
+      $('guardar').disabled = false;
+    }
+  }
+  async function eliminar(id) {
+    if (!confirm('¿Eliminar este producto? Se conservará en el historial de ventas.')) return;
+    try { await api(`/api/productos/${id}`, { method: 'DELETE' }); mostrar('Producto eliminado lógicamente.', 'ok'); await cargar(); }
+    catch (err) { mostrar(err.message, 'err'); }
+  }
+  async function cargar() {
+    await window.requireSession();
+    const esAdmin = window.currentUser()?.rol === 'admin';
+    [categorias, productos] = await Promise.all([api('/api/categorias'), api('/api/productos' + (esAdmin ? '?incluir_inactivos=true' : ''))]);
+    if (!$('categoria').options.length) llenarCategorias();
+    renderTabla();
+  }
+  $('stock').addEventListener('input', evaluarAlertaFormulario);
+  $('stockMin').addEventListener('input', evaluarAlertaFormulario);
+  $('nuevo').addEventListener('click', limpiarFormulario);
+  $('form').addEventListener('submit', guardar);
+  cargar()
+    .then(() => evaluarAlertaFormulario())
+    .catch((e) => mostrar('No se pudo cargar: ' + e.message, 'err'));
+</script>
+</body>
+</html>

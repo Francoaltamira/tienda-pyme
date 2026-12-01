@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventas | Tienda Pyme</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#667085;--brand:#3159c9;--line:#e5e9f2;--danger:#b42318;--ok:#067647}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}header{background:#fff;border-bottom:1px solid var(--line);padding:14px 4vw;display:flex;align-items:center;gap:18px;flex-wrap:wrap}header strong{font-size:17px}nav{display:flex;gap:6px;flex-wrap:wrap}nav a{padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:14px}nav a.active,nav a:hover{background:#eef2ff;color:var(--brand)}.session{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}button{border:0;background:var(--brand);color:white;border-radius:8px;padding:10px 13px;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#edf0f6;color:var(--ink)}button.danger{background:#b42318}.logout{padding:7px 10px}main{max-width:1200px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:minmax(280px,.8fr) minmax(420px,1.4fr);gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 16px #17203308}h1{font-size:23px;margin:0 0 5px}.intro{color:var(--muted);font-size:13px;margin:0 0 18px}h2{font-size:16px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:600;margin:13px 0 6px}input,select{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:10px;font:inherit;background:#fff}.inline{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:end}.hint{font-size:12px;color:var(--muted);margin-top:6px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 7px}th.right,td.right{text-align:right}.remove{background:transparent;color:var(--danger);padding:3px 6px}.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}.totals{margin:18px 0 12px auto;width:min(310px,100%)}.totals div{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}.totals .grand{font-size:21px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.msg{display:none;padding:10px 12px;margin-top:12px;border-radius:8px;font-size:13px}.msg.show{display:block}.msg.ok{background:#ecfdf3;color:#027a48}.msg.err{background:#fef3f2;color:#b42318}.recent{grid-column:1/-1}.status{font-size:12px;color:var(--muted)}@media(max-width:850px){main{grid-template-columns:1fr}.recent{grid-column:auto}.session{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <strong>Tienda Pyme</strong>
+  <nav>
+    <a class="active" href="ventas.html">Ventas</a><a href="productos.html">Productos</a>
+    <a href="clientes.html">Clientes</a><a href="pedidos.html">Pedidos</a><a href="usuarios.html" data-admin>Usuarios</a><a href="reportes.html" data-admin>Reportes</a>
+  </nav>
+  <div class="session"><span><b data-user-name></b> · <span data-user-role></span></span><button class="secondary logout" data-logout>Cerrar sesión</button></div>
+</header>
+<main>
+  <section class="card">
+    <h1>Nueva venta</h1><p class="intro">Registrá una operación y actualizá el inventario automáticamente.</p>
+    <label for="cliente">Cliente (opcional)</label><select id="cliente"><option value="">Consumidor final / sin identificar</option></select>
+    <label for="producto">Producto</label><select id="producto"></select><div class="hint" id="stockInfo"></div>
+    <div class="inline"><div><label for="cantidad">Cantidad</label><input id="cantidad" type="number" min="1" step="1" value="1"></div><button id="add">Agregar</button></div>
+    <label for="pago">Método de pago</label><select id="pago"><option value="EFECTIVO">Efectivo</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option></select>
+    <div class="hint" id="ivaHint">IVA configurado en el sistema.</div><div id="msgAdd" class="msg"></div>
+  </section>
+  <section class="card">
+    <h2>Detalle de la venta</h2>
+    <table><thead><tr><th>Producto</th><th class="right">Cant.</th><th class="right">Precio</th><th class="right">Total</th><th></th></tr></thead><tbody id="cart"></tbody></table>
+    <div class="empty" id="empty">Todavía no agregaste productos.</div>
+    <div class="totals"><div><span>Subtotal</span><b id="subtotal">$ 0,00</b></div><div><span>IVA (<span id="ivaRate">21</span>%)</span><b id="iva">$ 0,00</b></div><div class="grand"><span>Total</span><span id="total">$ 0,00</span></div></div>
+    <div class="actions"><button class="secondary" id="clear">Vaciar</button><button id="confirm" disabled>Registrar venta</button></div>
+    <div id="msgSale" class="msg"></div>
+  </section>
+  <section class="card recent"><h2>Ventas recientes</h2><table><thead><tr><th>N.º</th><th>Fecha</th><th>Vendedor</th><th>Pago</th><th class="right">Total</th></tr></thead><tbody id="recent"></tbody></table><div id="noRecent" class="empty" hidden>No hay ventas registradas.</div></section>
+</main>
+<script src="app.js"></script>
+<script>
+const $=id=>document.getElementById(id);let user,products=[],customers=[],cart=[],ivaConfig={porcentaje:21,incluido:false};
+const money=window.formatMoney;
+function alertMsg(id,text,type='err'){const el=$(id);el.textContent=text;el.className='msg show '+type;}
+function itemAmounts(price,qty){const base=Math.round(price*100)*qty;let subtotal,iva,total;if(ivaConfig.incluido){total=base;subtotal=Math.round(base*100/(100+ivaConfig.porcentaje));iva=total-subtotal;}else{subtotal=base;iva=Math.round(subtotal*ivaConfig.porcentaje/100);total=subtotal+iva;}return{subtotal:subtotal/100,iva:iva/100,total:total/100};}
+function available(id){const p=products.find(x=>x.id===Number(id));return p?p.stock-cart.filter(x=>x.producto_id===p.id).reduce((s,x)=>s+x.cantidad,0):0;}
+function renderProducts(){const sel=$('producto'),previous=sel.value;sel.innerHTML='';products.filter(p=>p.activo&&p.stock>0).forEach(p=>sel.add(new Option(`${p.nombre} · ${money(p.precio_unitario)}`,p.id)));if(previous)sel.value=previous;updateStock();}
+function updateStock(){const n=available($('producto').value);$('stockInfo').textContent=$('producto').value?`Disponible: ${n} unidad(es)`:'';}
+function renderCart(){let sum={subtotal:0,iva:0,total:0};const body=$('cart');body.innerHTML='';cart.forEach((item,index)=>{const p=products.find(x=>x.id===item.producto_id);const a=itemAmounts(p.precio_unitario,item.cantidad);sum.subtotal+=a.subtotal;sum.iva+=a.iva;sum.total+=a.total;const tr=document.createElement('tr');[item.nombre,String(item.cantidad),money(p.precio_unitario),money(a.total)].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>0)td.className='right';tr.appendChild(td);});const td=document.createElement('td'),btn=document.createElement('button');btn.textContent='Quitar';btn.className='remove';btn.onclick=()=>{cart.splice(index,1);renderCart();updateStock();};td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);});$('empty').hidden=cart.length>0;$('subtotal').textContent=money(sum.subtotal);$('iva').textContent=money(sum.iva);$('total').textContent=money(sum.total);$('ivaRate').textContent=ivaConfig.porcentaje;$('confirm').disabled=!cart.length;}
+async function load(){user=await requireSession();[products,customers,ivaConfig]=await Promise.all([api('/api/productos'),api('/api/clientes'),api('/api/configuracion/venta')]);customers.forEach(c=>$('cliente').add(new Option(`${c.nombre} ${c.apellido||''}`.trim(),c.id)));$('ivaHint').textContent=ivaConfig.incluido?'Los precios de lista incluyen IVA; se discrimina en el comprobante.':'El IVA se agrega al precio de lista.';renderProducts();renderCart();await loadRecent();}
+async function loadRecent(){const rows=await api('/api/ventas');$('recent').innerHTML='';rows.slice(0,10).forEach(v=>{const tr=document.createElement('tr');[v.venta_id,new Date(v.fecha.replace(' ','T')+'Z').toLocaleString('es-AR'),v.vendedor,v.metodo_pago,money(v.total)].forEach((x,i)=>{const td=document.createElement('td');td.textContent=x;if(i===4)td.className='right';tr.appendChild(td);});$('recent').appendChild(tr);});$('noRecent').hidden=rows.length>0;}
+$('producto').addEventListener('change',updateStock);$('add').onclick=()=>{const id=Number($('producto').value),qty=Number($('cantidad').value),p=products.find(x=>x.id===id);if(!p)return alertMsg('msgAdd','Seleccioná un producto.');if(!Number.isInteger(qty)||qty<1)return alertMsg('msgAdd','La cantidad debe ser un entero positivo.');if(qty>available(id))return alertMsg('msgAdd',`Stock insuficiente. Disponible: ${available(id)}.`);const line=cart.find(x=>x.producto_id===id);if(line)line.cantidad+=qty;else cart.push({producto_id:id,nombre:p.nombre,cantidad:qty});$('cantidad').value=1;$('msgAdd').className='msg';renderCart();updateStock();};
+$('clear').onclick=()=>{cart=[];renderCart();updateStock();};
+$('confirm').onclick=async()=>{if(!cart.length)return;$('confirm').disabled=true;try{const result=await api('/api/ventas',{method:'POST',body:{cliente_id:$('cliente').value||null,metodo_pago:$('pago').value,items:cart}});alertMsg('msgSale',`Venta #${result.venta_id} registrada. Total: ${money(result.total)}.`,'ok');cart=[];products=await api('/api/productos');renderProducts();renderCart();await loadRecent();}catch(err){alertMsg('msgSale',err.message);}finally{$('confirm').disabled=!cart.length;}};
+load().catch(err=>alertMsg('msgSale','No se pudo cargar la pantalla: '+err.message));
+</script>
+</body></html>
